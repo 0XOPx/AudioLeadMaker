@@ -9,7 +9,8 @@ description = "Create layered audio leads by mixing original audio with a detune
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "pydub>=0.25.1"
+    "pydub>=0.25.1",
+    "audioop-lts; python_version >= '3.13'"
 ]
 
 [tool.setuptools]
