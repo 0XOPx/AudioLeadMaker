@@ -69,10 +69,10 @@ Unexpected application errors open a custom AudioLeadMaker dialog with the error
 
 AudioLeadMaker first attempts to save reports to:
 
-\`C:\Windows\Logs\audioleadmaker_crashlogs\`
+C:\Windows\Logs\audioleadmaker_crashlogs\
 
 Windows may deny write access to this protected folder for standard user accounts. If that happens, the application saves the report under:
 
-\`%LOCALAPPDATA%\AudioLeadMaker\crashlogs\`
+%LOCALAPPDATA%\AudioLeadMaker\crashlogs\
 
 The dialog shows the actual saved file location. The **open crashlog** button opens that report using the system's default text editor.
