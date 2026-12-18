@@ -1,0 +1,55 @@
+# AudioLeadMaker
+
+AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file.
+
+## Features
+
+- Pygame dark-themed interface
+- Pydub audio loading, mixing, and WAV export
+- FFmpeg pitch shifting with duration compensation
+- Adjustable detune from -100 to +100 cents
+- Default detune: -4 cents
+- Original sample rate and channel count retained where supported
+- Automatic unique output filenames so existing exports are never overwritten
+- Background processing to keep the interface responsive
+
+## Requirements
+
+- Python 3.10 or newer
+- FFmpeg
+- Windows 10 or newer
+
+## Setup on Windows
+
+1. Install Python from https://www.python.org/downloads/.
+2. Install FFmpeg and add its bin directory to your Windows PATH.
+3. Download or clone this repository.
+4. Open Command Prompt in the project folder.
+5. Install dependencies with `py -m pip install -r requirements.txt`.
+6. Start the application with `py main.py`.
+
+## Usage
+
+1. Click browse under main audio file and select an audio file.
+2. Select a destination using browse under result folder.
+3. Adjust detune if desired. The default is -4.0 cents.
+4. Click generate lead.
+5. Find the exported WAV in the selected result folder.
+
+The output filename is based on the input filename, for example `synth_lead.wav`. If that name already exists, AudioLeadMaker adds a number rather than replacing the existing file.
+
+## How pitch shifting works
+
+The pitch ratio is calculated as `2 ** (cents / 1200)`. FFmpeg changes the duplicate's sample-rate interpretation to shift its pitch, resamples it to the original sample rate, and applies tempo compensation to restore the original duration. The original layer is never pitch-shifted.
+
+Both layers are reduced by approximately 6.02 dB before mixing. This provides headroom and prevents clipping from a full-scale, perfectly correlated sum.
+
+## Supported audio formats
+
+Available formats depend on the FFmpeg build. Common formats include WAV, MP3, OGG, FLAC, M4A, AAC, WMA, and AIFF.
+
+## Troubleshooting
+
+- FFmpeg was not found: add the FFmpeg bin directory to PATH, then restart Command Prompt.
+- An audio file cannot be opened: confirm FFmpeg supports its codec and that the file is not damaged.
+- The application does not start: run `py -m pip install -r requirements.txt` again and check that Python is available on PATH.
