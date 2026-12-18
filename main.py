@@ -6,7 +6,7 @@ from tkinter import filedialog
 
 import pygame
 
-from audioprocessor import create_lead
+from audioleadmaker import create_lead
 
 
 WIDTH = 920
