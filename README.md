@@ -92,7 +92,7 @@ result = generate_lead(audio, cents=-4)
 result.export("output.wav", format="wav")
 ```
 
-The library exports `AudioProcessingError`, `create_lead`, `find_ffmpeg`, `generate_lead`, `mix_layers`, and `pitch_shift`.
+The library exports `AudioProcessingError`, `create_lead`, `find_ffmpeg`, `generate_lead`, `mix_layers`, `pitch_shift`, `open_crashlog`, `show_crash_dialog`, and `write_crashlog`. Call `show_crash_dialog(parent, exception)` when you want the library's custom error dialog in your own application.
 
 
 ## Error dialogs and crashlogs
@@ -101,10 +101,10 @@ Unexpected application errors open a custom AudioLeadMaker dialog with the error
 
 AudioLeadMaker first attempts to save reports to:
 
-`C:\\Windows\\Logs\\audioleadmaker_crashlogs\\`
+\`C:\Windows\Logs\audioleadmaker_crashlogs\`
 
 Windows may deny write access to this protected folder for standard user accounts. If that happens, the application saves the report under:
 
-`%LOCALAPPDATA%\\AudioLeadMaker\\crashlogs\\`
+\`%LOCALAPPDATA%\AudioLeadMaker\crashlogs\`
 
 The dialog shows the actual saved file location. The **open crashlog** button opens that report using the system's default text editor.
