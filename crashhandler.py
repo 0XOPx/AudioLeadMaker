@@ -66,9 +66,7 @@ def show_crash_dialog(parent, exception, traceback_text=None, close_callback=Non
         finally:
             if close_callback:
                 close_callback()
-            elif parent is None:
-                root.quit()
-
+    
     heading = tk.Label(window, text="audioleadmaker encountered an error", bg="#191c25", fg="#f0f1f7", font=("Segoe UI", 16, "bold"))
     heading.pack(anchor="w", padx=20, pady=(18, 8))
     description = tk.Label(window, text="A crash report has been saved. You can open it before closing the application.", bg="#191c25", fg="#b5bdce", font=("Segoe UI", 10), wraplength=630, justify="left")
