@@ -4,7 +4,7 @@ AudioLeadMaker is a Windows-friendly desktop application for creating layered au
 
 ## Features
 
-- Pygame dark-themed interface
+- pygame-ce dark-themed interface
 - Pydub audio loading, mixing, and WAV export
 - FFmpeg pitch shifting with duration compensation
 - Adjustable detune from -100 to +100 cents
@@ -16,6 +16,8 @@ AudioLeadMaker is a Windows-friendly desktop application for creating layered au
 ## Requirements
 
 - Python 3.10 or newer
+- pygame-ce
+- Pydub
 - FFmpeg
 - Windows 10 or newer
 
@@ -27,6 +29,12 @@ AudioLeadMaker is a Windows-friendly desktop application for creating layered au
 4. Open Command Prompt in the project folder.
 5. Install dependencies with `py -m pip install -r requirements.txt`.
 6. Start the application with `py main.py`.
+
+The pygame-ce package provides the `pygame` import namespace, so the application's GUI source continues to use `import pygame`.
+
+If the standard pygame package is already installed in the same Python environment, remove it before installing this project's dependencies:
+
+`py -m pip uninstall pygame`
 
 ## Usage
 
