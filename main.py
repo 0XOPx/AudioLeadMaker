@@ -1,11 +1,12 @@
 import queue
 import threading
 from pathlib import Path
+import tkinter as tk
+from tkinter import filedialog
 
 import pygame
 
 from audioprocessor import create_lead
-from filebrowser import FileBrowser
 
 
 WIDTH = 920
@@ -23,6 +24,9 @@ RED = (226, 116, 116)
 class AudioLeadMaker:
     def __init__(self):
         pygame.init()
+        self.tk_root = tk.Tk()
+        self.tk_root.withdraw()
+        self.tk_root.attributes("-topmost", True)
         pygame.display.set_caption("audioleadmaker")
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.clock = pygame.time.Clock()
@@ -101,16 +105,26 @@ class AudioLeadMaker:
         pygame.display.flip()
 
     def choose_file(self):
-        selected = FileBrowser(self.screen, self.font, self.small, "file", self.input_path.parent if self.input_path else Path.home()).run()
+        selected = filedialog.askopenfilename(
+            parent=self.tk_root,
+            title="select main audio file",
+            initialdir=str(self.input_path.parent if self.input_path else Path.home()),
+            filetypes=[("audio files", "*.wav *.mp3 *.ogg *.flac *.m4a *.aac *.wma *.aiff *.aif"), ("all files", "*.*")],
+        )
         if selected:
-            self.input_path = selected
+            self.input_path = Path(selected)
             self.status = "audio file selected"
             self.status_color = GREEN
 
     def choose_folder(self):
-        selected = FileBrowser(self.screen, self.font, self.small, "folder", self.output_folder).run()
+        selected = filedialog.askdirectory(
+            parent=self.tk_root,
+            title="select result folder",
+            initialdir=str(self.output_folder),
+            mustexist=True,
+        )
         if selected:
-            self.output_folder = selected
+            self.output_folder = Path(selected)
             self.status = "result folder selected"
             self.status_color = GREEN
 
@@ -194,6 +208,7 @@ class AudioLeadMaker:
                     self.update_slider(event.pos[0])
             self.draw()
             self.clock.tick(60)
+        self.tk_root.destroy()
         pygame.quit()
 
 
