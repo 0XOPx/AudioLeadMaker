@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pydub>=0.25.1",
+    "ffmpeg",
     "audioop-lts; python_version >= '3.13'"
 ]
 
