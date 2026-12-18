@@ -61,3 +61,18 @@ Available formats depend on the FFmpeg build. Common formats include WAV, MP3, O
 - FFmpeg was not found: add the FFmpeg bin directory to PATH, then restart Command Prompt.
 - An audio file cannot be opened: confirm FFmpeg supports its codec and that the file is not damaged.
 - The application does not start: run `py -m pip install -r requirements.txt` again and check that Python is available on PATH.
+
+
+## Error dialogs and crashlogs
+
+Unexpected application errors open a custom AudioLeadMaker dialog with the error details, an **open crashlog** button, and a **close application** button. Crash reports include the Python traceback.
+
+AudioLeadMaker first attempts to save reports to:
+
+`C:\\Windows\\Logs\\audioleadmaker_crashlogs\\`
+
+Windows may deny write access to this protected folder for standard user accounts. If that happens, the application saves the report under:
+
+`%LOCALAPPDATA%\\AudioLeadMaker\\crashlogs\\`
+
+The dialog shows the actual saved file location. The **open crashlog** button opens that report using the system's default text editor.
