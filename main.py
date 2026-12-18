@@ -54,11 +54,6 @@ class AudioLeadMaker:
 
     def shutdown(self):
         self.running = False
-        try:
-            if self.tk_root.winfo_exists():
-                self.tk_root.destroy()
-        except tk.TclError:
-            pass
 
     def handle_unhandled_exception(self, exception_type, exception, exception_traceback):
         formatted = "".join(traceback.format_exception(exception_type, exception, exception_traceback))
@@ -235,4 +230,7 @@ class AudioLeadMaker:
 
 
 if __name__ == "__main__":
-    AudioLeadMaker().run()
+    try:
+        AudioLeadMaker().run()
+    except Exception as error:
+        show_crash_dialog(None, error, traceback.format_exc())
