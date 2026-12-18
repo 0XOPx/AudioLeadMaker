@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import scrolledtext
 
 
-CRASH_LOG_DIRECTORY = Path(r"C:\\Windows\\Logs\\audioleadmaker_crashlogs")
+CRASH_LOG_DIRECTORY = Path("C:/Windows/Logs/audioleadmaker_crashlogs")
 
 
 def write_crashlog(exception, traceback_text=None):
@@ -97,7 +97,7 @@ def show_crash_dialog(parent, exception, traceback_text=None, close_callback=Non
             open_crashlog(log_path)
         except Exception as error:
             details.configure(state="normal")
-            details.insert("end", f"\\n\\nCould not open crashlog: {error}")
+            details.insert("end", f"\n\nCould not open crashlog: {error}")
             details.configure(state="disabled")
 
     open_button = tk.Button(buttons, text="open crashlog", command=open_log, bg="#354b6c", fg="#ffffff", activebackground="#45628d", activeforeground="#ffffff", relief="flat", padx=16, pady=8)
