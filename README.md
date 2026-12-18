@@ -61,3 +61,35 @@ Available formats depend on the FFmpeg build. Common formats include WAV, MP3, O
 - FFmpeg was not found: add the FFmpeg bin directory to PATH, then restart Command Prompt.
 - An audio file cannot be opened: confirm FFmpeg supports its codec and that the file is not damaged.
 - The application does not start: run `py -m pip install -r requirements.txt` again and check that Python is available on PATH.
+
+
+## Python library
+
+The `lib` branch also provides AudioLeadMaker as an importable Python library. It can be used without the Pygame interface.
+
+Install the library dependencies with:
+
+`py -m pip install pydub`
+
+FFmpeg must also be installed and available on PATH.
+
+Example:
+
+```python
+from audioleadmaker import create_lead
+
+create_lead("input.wav", "output.wav", cents=-4)
+```
+
+You can also work directly with Pydub audio segments:
+
+```python
+from pydub import AudioSegment
+from audioleadmaker import generate_lead
+
+audio = AudioSegment.from_file("input.wav")
+result = generate_lead(audio, cents=-4)
+result.export("output.wav", format="wav")
+```
+
+The library exports `AudioProcessingError`, `create_lead`, `find_ffmpeg`, `generate_lead`, `mix_layers`, and `pitch_shift`.
