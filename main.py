@@ -183,7 +183,7 @@ class AudioLeadMaker:
                         self.choose_file()
                     elif pygame.Rect(742, 322, 120, 42).collidepoint(event.pos):
                         self.choose_folder()
-                    elif self.generate_rect.collidepoint(event.pos):
+                    elif self.generate_rect.collidepoint(event.pos) or self.export_rect.collidepoint(event.pos):
                         self.start_processing()
                     elif self.slider_rect.inflate(0, 24).collidepoint(event.pos):
                         self.dragging_slider = True
