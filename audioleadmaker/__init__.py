@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pydub import AudioSegment
 
+from .crash_handler import open_crashlog, show_crash_dialog, write_crashlog
+
 
 class AudioProcessingError(Exception):
     pass
@@ -123,3 +125,5 @@ __all__ = [
     "mix_layers",
     "pitch_shift",
 ]
+
+__all__ += ["open_crashlog", "show_crash_dialog", "write_crashlog"]
