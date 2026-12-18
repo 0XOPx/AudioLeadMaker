@@ -1,11 +1,14 @@
 import queue
 import threading
+import sys
+import traceback
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog
 
 import pygame
 
+from crashhandler import show_crash_dialog
 from audioleadmaker import create_lead
 
 
@@ -27,6 +30,7 @@ class AudioLeadMaker:
         self.tk_root = tk.Tk()
         self.tk_root.withdraw()
         self.tk_root.attributes("-topmost", True)
+        sys.excepthook = self.handle_unhandled_exception
         pygame.display.set_caption("audioleadmaker")
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.clock = pygame.time.Clock()
@@ -47,6 +51,18 @@ class AudioLeadMaker:
         self.generate_rect = pygame.Rect(42, 525, 245, 58)
         self.export_rect = pygame.Rect(307, 525, 245, 58)
         self.slider_rect = pygame.Rect(42, 432, 530, 10)
+
+    def shutdown(self):
+        self.running = False
+        try:
+            if self.tk_root.winfo_exists():
+                self.tk_root.destroy()
+        except tk.TclError:
+            pass
+
+    def handle_unhandled_exception(self, exception_type, exception, exception_traceback):
+        formatted = "".join(traceback.format_exception(exception_type, exception, exception_traceback))
+        show_crash_dialog(self.tk_root, exception, formatted, self.shutdown)
 
     def text(self, value, position, color=TEXT, font=None):
         surface = (font or self.small).render(str(value), True, color)
@@ -161,13 +177,13 @@ class AudioLeadMaker:
                 create_lead(input_path, target, detune)
                 self.worker_queue.put(("success", target))
             except Exception as error:
-                self.worker_queue.put(("error", str(error)))
+                self.worker_queue.put(("error", error, traceback.format_exc()))
 
         threading.Thread(target=worker, daemon=True).start()
 
     def poll_worker(self):
         try:
-            result, payload = self.worker_queue.get_nowait()
+            result, payload, *details = self.worker_queue.get_nowait()
         except queue.Empty:
             return
         self.processing = False
@@ -181,6 +197,8 @@ class AudioLeadMaker:
             self.status = "audio processing failed"
             self.status_color = RED
             self.export_status = str(payload)[:75]
+            formatted = details[0] if details else str(payload)
+            show_crash_dialog(self.tk_root, payload, formatted, self.shutdown)
 
     def update_slider(self, x):
         ratio = max(0.0, min(1.0, (x - self.slider_rect.x) / self.slider_rect.width))
@@ -208,7 +226,11 @@ class AudioLeadMaker:
                     self.update_slider(event.pos[0])
             self.draw()
             self.clock.tick(60)
-        self.tk_root.destroy()
+        try:
+            if self.tk_root.winfo_exists():
+                self.tk_root.destroy()
+        except tk.TclError:
+            pass
         pygame.quit()
 
 
