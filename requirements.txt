@@ -1,2 +1,2 @@
-pygame>=2.6.1
+pygame-ce>=2.5.1
 pydub>=0.25.1
