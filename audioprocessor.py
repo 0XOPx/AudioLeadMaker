@@ -5,7 +5,6 @@ import tempfile
 from pathlib import Path
 
 from pydub import AudioSegment
-from pydub.generators import Sine
 
 
 class AudioProcessingError(Exception):
@@ -22,6 +21,9 @@ def find_ffmpeg():
 def pitch_shift(segment, cents, ffmpeg_path=None):
     if not -1200 <= cents <= 1200:
         raise AudioProcessingError("detune must be between -1200 and 1200 cents.")
+
+    if cents == 0:
+        return segment
 
     ffmpeg_path = ffmpeg_path or find_ffmpeg()
     sample_rate = segment.frame_rate
@@ -70,34 +72,24 @@ def parse_midi_notes(notes):
     return values
 
 
-def export_midi_notes(notes, output_folder, duration_ms, sample_rate, channels, sample_width):
+def export_midi_notes(notes, original, output_folder):
     if not notes:
         return None
 
     output_folder = Path(output_folder)
     output_folder.mkdir(parents=True, exist_ok=False)
-    note_count = len(notes)
 
-    for index, note in enumerate(notes):
-        start = round(index * duration_ms / note_count)
-        end = round((index + 1) * duration_ms / note_count)
-        duration = end - start
-        if duration <= 0:
-            raise AudioProcessingError("The source audio is too short to export all requested MIDI notes.")
-
-        frequency = 440.0 * math.pow(2.0, (note - 69) / 12.0)
-        tone = Sine(frequency, sample_rate=sample_rate).to_audio_segment(duration=duration)
-        tone = tone.apply_gain(-12.0)
-        if duration > 20:
-            tone = tone.fade_in(min(8, duration // 4)).fade_out(min(12, duration // 4))
-        tone = tone.set_channels(channels).set_sample_width(sample_width)
+    for note in notes:
+        semitones = note - 60
+        shifted = pitch_shift(original, semitones * 100)
 
         filename = f"note_{note}.wav"
         duplicate_number = 2
         while (output_folder / filename).exists():
             filename = f"note_{note}_{duplicate_number}.wav"
             duplicate_number += 1
-        tone.export(output_folder / filename, format="wav")
+
+        shifted.export(output_folder / filename, format="wav")
 
     return output_folder
 
@@ -137,13 +129,6 @@ def create_lead(input_path, output_path, cents=-4.0, notes=None):
         while notes_folder.exists():
             notes_folder = output_path.with_name(f"{output_path.stem}_notes_{suffix}")
             suffix += 1
-        export_midi_notes(
-            midi_notes,
-            notes_folder,
-            len(original),
-            original.frame_rate,
-            original.channels,
-            original.sample_width,
-        )
+        export_midi_notes(midi_notes, original, notes_folder)
 
     return output_path
