@@ -1,7 +1,7 @@
 <div align="center"><img src="icon.png"></div>
 <h1 align="center">AudioLeadMaker</h1>
 
-AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file.
+AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file. Optional MIDI note numbers can also be exported as individual WAV files.
 
 ## Features
 
@@ -10,6 +10,7 @@ AudioLeadMaker is a Windows-friendly desktop application for creating layered au
 - FFmpeg pitch shifting with duration compensation
 - Adjustable detune from -100 to +100 cents
 - Default detune: -4 cents
+- Optional MIDI note export as separate WAV files
 - Original sample rate and channel count retained where supported
 - Automatic unique output filenames so existing exports are never overwritten
 - Background processing to keep the interface responsive
@@ -41,11 +42,14 @@ If the standard pygame package is already installed in the same Python environme
 
 1. Click browse under main audio file and select an audio file.
 2. Select a destination using browse under result folder.
-3. Adjust detune if desired. The default is -4.0 cents.
-4. Click generate lead.
-5. Find the exported WAV in the selected result folder.
+3. Optionally enter comma-separated MIDI note numbers, such as `48,60,72`. Leave the field empty to skip note exports.
+4. Adjust detune if desired. The default is -4.0 cents.
+5. Click generate lead.
+6. Find the exported lead WAV and, when notes were entered, the separate note WAV files in the selected result folder.
 
-The output filename is based on the input filename, for example `synth_lead.wav`. If that name already exists, AudioLeadMaker adds a number rather than replacing the existing file.
+The lead output filename is based on the input filename, for example `synth_lead.wav`. If that name already exists, AudioLeadMaker adds a number rather than replacing it.
+
+When MIDI notes are supplied, AudioLeadMaker creates a separate folder beside the lead export, for example `synth_lead_notes`. Each requested MIDI note is exported as its own sine-tone WAV file, named `note_48.wav`, `note_60.wav`, and so on. The note files are evenly divided across the duration of the source audio. If a notes folder already exists, a numbered folder name is selected to avoid overwriting it.
 
 ## How pitch shifting works
 
@@ -62,7 +66,6 @@ Available formats depend on the FFmpeg build. Common formats include WAV, MP3, O
 - FFmpeg was not found: add the FFmpeg bin directory to PATH, then restart Command Prompt.
 - An audio file cannot be opened: confirm FFmpeg supports its codec and that the file is not damaged.
 - The application does not start: run `py -m pip install -r requirements.txt` again and check that Python is available on PATH.
-
 
 ## Error dialogs and crashlogs
 
