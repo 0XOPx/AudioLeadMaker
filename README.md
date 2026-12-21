@@ -1,7 +1,7 @@
 <div align="center"><img src="icon.png"></div>
 <h1 align="center">AudioLeadMaker</h1>
 
-AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file. Optional MIDI note numbers can also be exported as individual WAV files.
+AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file. Optional MIDI note numbers can also be exported as individual pitch-shifted WAV files.
 
 ## Features
 
@@ -10,7 +10,7 @@ AudioLeadMaker is a Windows-friendly desktop application for creating layered au
 - FFmpeg pitch shifting with duration compensation
 - Adjustable detune from -100 to +100 cents
 - Default detune: -4 cents
-- Optional MIDI note export as separate WAV files
+- Optional MIDI note export as separate pitch-shifted WAV files
 - Original sample rate and channel count retained where supported
 - Automatic unique output filenames so existing exports are never overwritten
 - Background processing to keep the interface responsive
@@ -49,7 +49,7 @@ If the standard pygame package is already installed in the same Python environme
 
 The lead output filename is based on the input filename, for example `synth_lead.wav`. If that name already exists, AudioLeadMaker adds a number rather than replacing it.
 
-When MIDI notes are supplied, AudioLeadMaker creates a separate folder beside the lead export, for example `synth_lead_notes`. Each requested MIDI note is exported as its own sine-tone WAV file, named `note_48.wav`, `note_60.wav`, and so on. The note files are evenly divided across the duration of the source audio. If a notes folder already exists, a numbered folder name is selected to avoid overwriting it.
+When MIDI notes are supplied, AudioLeadMaker creates a separate folder beside the lead export, for example `synth_lead_notes`. Each requested MIDI note is exported as its own full-length WAV file using the original input audio, pitch-shifted relative to MIDI note 60. MIDI note 60 keeps the original pitch, note 48 shifts the audio down 12 semitones, and note 72 shifts it up 12 semitones. Every note export uses the complete source audio rather than splitting it into sections. If a notes folder already exists, a numbered folder name is selected to avoid overwriting it.
 
 ## How pitch shifting works
 
