@@ -40,6 +40,8 @@ class AudioLeadMaker:
         self.input_path = None
         self.output_folder = Path.home() / "Music"
         self.detune = -4.0
+        self.notes_text = ""
+        self.notes_active = False
         self.dragging_slider = False
         self.processing = False
         self.progress = 0.0
@@ -48,9 +50,10 @@ class AudioLeadMaker:
         self.export_status = "no export yet"
         self.worker_queue = queue.Queue()
         self.running = True
-        self.generate_rect = pygame.Rect(42, 525, 245, 58)
-        self.export_rect = pygame.Rect(307, 525, 245, 58)
-        self.slider_rect = pygame.Rect(42, 432, 530, 10)
+        self.generate_rect = pygame.Rect(42, 545, 245, 58)
+        self.export_rect = pygame.Rect(307, 545, 245, 58)
+        self.notes_rect = pygame.Rect(42, 382, 530, 42)
+        self.slider_rect = pygame.Rect(42, 482, 530, 10)
 
     def shutdown(self):
         self.running = False
@@ -92,17 +95,23 @@ class AudioLeadMaker:
         self.text(str(self.output_folder), (58, 332), TEXT, self.small)
         self.button(pygame.Rect(742, 322, 120, 42), "browse")
 
-        self.text("detune", (42, 382), TEXT, self.font)
-        self.text(f"{self.detune:+.1f} cents", (470, 386), ACCENT, self.font)
+        self.text("optional MIDI notes", (42, 382), TEXT, self.small)
+        pygame.draw.rect(self.screen, PANEL_LIGHT, self.notes_rect, border_radius=8)
+        pygame.draw.rect(self.screen, ACCENT if self.notes_active else (58, 64, 80), self.notes_rect, 1, border_radius=8)
+        notes_label = self.notes_text if self.notes_text else "e.g. 48,60,72 (leave empty to skip)"
+        self.text(notes_label, (55, 394), TEXT if self.notes_text else MUTED, self.small)
+
+        self.text("detune", (42, 440), TEXT, self.font)
+        self.text(f"{self.detune:+.1f} cents", (470, 444), ACCENT, self.font)
         pygame.draw.line(self.screen, (65, 72, 89), (self.slider_rect.x, self.slider_rect.centery), (self.slider_rect.right, self.slider_rect.centery), 7)
         ratio = (self.detune + 100.0) / 200.0
         knob_x = int(self.slider_rect.x + ratio * self.slider_rect.width)
         pygame.draw.line(self.screen, ACCENT, (self.slider_rect.x, self.slider_rect.centery), (knob_x, self.slider_rect.centery), 7)
         pygame.draw.circle(self.screen, (235, 239, 248), (knob_x, self.slider_rect.centery), 11)
-        self.text("-100", (self.slider_rect.x, 452), MUTED, self.tiny)
-        self.text("0", (self.slider_rect.centerx - 3, 452), MUTED, self.tiny)
-        self.text("+100", (self.slider_rect.right - 32, 452), MUTED, self.tiny)
-        self.text("default: -4 cents", (620, 432), MUTED, self.small)
+        self.text("-100", (self.slider_rect.x, 502), MUTED, self.tiny)
+        self.text("0", (self.slider_rect.centerx - 3, 502), MUTED, self.tiny)
+        self.text("+100", (self.slider_rect.right - 32, 502), MUTED, self.tiny)
+        self.text("default: -4 cents", (620, 482), MUTED, self.small)
 
         self.button(self.generate_rect, "generate lead", enabled=not self.processing, active=not self.processing and self.input_path is not None)
         self.button(self.export_rect, "export wav", enabled=False)
@@ -159,6 +168,7 @@ class AudioLeadMaker:
         input_path = self.input_path
         output_folder = self.output_folder
         detune = self.detune
+        notes = self.notes_text
         self.draw()
 
         def worker():
@@ -169,7 +179,7 @@ class AudioLeadMaker:
                 while target.exists():
                     target = output_folder / f"{input_path.stem}_lead_{suffix}.wav"
                     suffix += 1
-                create_lead(input_path, target, detune)
+                create_lead(input_path, target, detune, notes)
                 self.worker_queue.put(("success", target))
             except Exception as error:
                 self.worker_queue.put(("error", error, traceback.format_exc()))
@@ -210,11 +220,23 @@ class AudioLeadMaker:
                         self.choose_file()
                     elif pygame.Rect(742, 322, 120, 42).collidepoint(event.pos):
                         self.choose_folder()
+                    elif self.notes_rect.collidepoint(event.pos):
+                        self.notes_active = True
                     elif self.generate_rect.collidepoint(event.pos) or self.export_rect.collidepoint(event.pos):
+                        self.notes_active = False
                         self.start_processing()
                     elif self.slider_rect.inflate(0, 24).collidepoint(event.pos):
+                        self.notes_active = False
                         self.dragging_slider = True
                         self.update_slider(event.pos[0])
+                elif event.type == pygame.TEXTINPUT and self.notes_active:
+                    allowed = "0123456789, "
+                    self.notes_text += "".join(character for character in event.text if character in allowed)
+                elif event.type == pygame.KEYDOWN and self.notes_active:
+                    if event.key == pygame.K_BACKSPACE:
+                        self.notes_text = self.notes_text[:-1]
+                    elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_ESCAPE):
+                        self.notes_active = False
                 elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                     self.dragging_slider = False
                 elif event.type == pygame.MOUSEMOTION and self.dragging_slider:
