@@ -58,6 +58,41 @@ def pitch_shift(segment, cents, ffmpeg_path=None):
     return shifted
 
 
+def transpose_by_sample_rate(segment, semitones, ffmpeg_path=None):
+    if not -60 <= semitones <= 67:
+        raise AudioProcessingError("MIDI note transposition is outside the supported range.")
+
+    if semitones == 0:
+        return segment
+
+    ffmpeg_path = ffmpeg_path or find_ffmpeg()
+    sample_rate = segment.frame_rate
+    shifted_rate = round(sample_rate * math.pow(2.0, semitones / 12.0))
+
+    with tempfile.TemporaryDirectory(prefix="audioleadmaker_note_") as temporary_directory:
+        source_path = Path(temporary_directory) / "lead.wav"
+        output_path = Path(temporary_directory) / "note.wav"
+        segment.export(source_path, format="wav")
+
+        command = [
+            ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y",
+            "-i", str(source_path),
+            "-af", f"asetrate={shifted_rate},aresample={sample_rate}",
+            "-ar", str(sample_rate),
+            "-ac", str(segment.channels),
+            "-c:a", "pcm_s16le",
+            str(output_path)
+        ]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode != 0 or not output_path.exists():
+            message = result.stderr.strip() or "ffmpeg could not transpose the lead audio."
+            raise AudioProcessingError(message)
+
+        shifted = AudioSegment.from_wav(output_path)
+
+    return shifted.set_frame_rate(sample_rate).set_channels(segment.channels).set_sample_width(segment.sample_width)
+
+
 def parse_midi_notes(notes):
     if notes is None or not str(notes).strip():
         return []
@@ -72,7 +107,7 @@ def parse_midi_notes(notes):
     return values
 
 
-def export_midi_notes(notes, original, output_folder):
+def export_midi_notes(notes, lead, output_folder):
     if not notes:
         return None
 
@@ -80,8 +115,7 @@ def export_midi_notes(notes, original, output_folder):
     output_folder.mkdir(parents=True, exist_ok=False)
 
     for note in notes:
-        semitones = note - 60
-        shifted = pitch_shift(original, semitones * 100)
+        shifted = transpose_by_sample_rate(lead, note - 60)
 
         filename = f"note_{note}.wav"
         duplicate_number = 2
@@ -129,6 +163,6 @@ def create_lead(input_path, output_path, cents=-4.0, notes=None):
         while notes_folder.exists():
             notes_folder = output_path.with_name(f"{output_path.stem}_notes_{suffix}")
             suffix += 1
-        export_midi_notes(midi_notes, original, notes_folder)
+        export_midi_notes(midi_notes, merged, notes_folder)
 
     return output_path
