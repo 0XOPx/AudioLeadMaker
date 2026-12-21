@@ -32,6 +32,13 @@ class AudioLeadMaker:
         self.tk_root.attributes("-topmost", True)
         sys.excepthook = self.handle_unhandled_exception
         pygame.display.set_caption("audioleadmaker")
+        icon_path = Path(__file__).resolve().parent / "icon.ico"
+        fallback_icon_path = Path(__file__).resolve().parent / "icon.png"
+        try:
+            window_icon = pygame.image.load(str(icon_path))
+        except (pygame.error, OSError):
+            window_icon = pygame.image.load(str(fallback_icon_path))
+        pygame.display.set_icon(window_icon)
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("segoeui", 22)
