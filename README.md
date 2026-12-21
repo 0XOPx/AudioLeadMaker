@@ -1,4 +1,5 @@
-# AudioLeadMaker
+<div align="center"><img src="icon.png"></div>
+<h1 align="center">AudioLeadMaker</h1>
 
 AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file.
 
