@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from pydub import AudioSegment
+from pydub.generators import Sine
 
 
 class AudioProcessingError(Exception):
@@ -55,7 +56,41 @@ def pitch_shift(segment, cents, ffmpeg_path=None):
     return shifted
 
 
-def create_lead(input_path, output_path, cents=-4.0):
+def parse_midi_notes(notes):
+    if notes is None or not str(notes).strip():
+        return []
+    try:
+        values = [int(value.strip()) for value in str(notes).split(",") if value.strip()]
+    except ValueError as error:
+        raise AudioProcessingError("MIDI notes must be comma-separated integers, such as 48,60,72.") from error
+    if not values:
+        return []
+    if any(note < 0 or note > 127 for note in values):
+        raise AudioProcessingError("MIDI note numbers must be between 0 and 127.")
+    return values
+
+
+def add_midi_notes(segment, notes):
+    if not notes:
+        return segment
+    result = segment
+    for index, note in enumerate(notes):
+        start = round(index * len(segment) / len(notes))
+        end = round((index + 1) * len(segment) / len(notes))
+        duration = end - start
+        if duration <= 0:
+            continue
+        frequency = 440.0 * math.pow(2.0, (note - 69) / 12.0)
+        tone = Sine(frequency, sample_rate=segment.frame_rate).to_audio_segment(duration=duration)
+        tone = tone.apply_gain(-12.0)
+        if duration > 20:
+            tone = tone.fade_in(min(8, duration // 4)).fade_out(min(12, duration // 4))
+        tone = tone.set_channels(segment.channels).set_sample_width(segment.sample_width)
+        result = result.overlay(tone, position=start)
+    return result
+
+
+def create_lead(input_path, output_path, cents=-4.0, notes=None):
     input_path = Path(input_path)
     output_path = Path(output_path)
     if not input_path.is_file():
@@ -69,10 +104,12 @@ def create_lead(input_path, output_path, cents=-4.0):
     if len(original) == 0:
         raise AudioProcessingError("the selected audio file is empty.")
 
+    midi_notes = parse_midi_notes(notes)
     detuned = pitch_shift(original, cents)
     original_layer = original.apply_gain(-6.020599913)
     detuned_layer = detuned.apply_gain(-6.020599913)
     merged = original_layer.overlay(detuned_layer)
+    merged = add_midi_notes(merged, midi_notes)
 
     if len(merged) > len(original):
         merged = merged[:len(original)]
