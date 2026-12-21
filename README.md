@@ -1,16 +1,16 @@
 <div align="center"><img src="icon.png"></div>
 <h1 align="center">AudioLeadMaker</h1>
 
-AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file. Optional MIDI note numbers can also be exported as individual pitch-shifted WAV files.
+AudioLeadMaker is a Windows-friendly desktop application for creating layered audio leads. It keeps the original audio as the first layer, creates a pitch-shifted duplicate, and mixes both layers into a WAV file. Optional MIDI note numbers can also be exported as individual lead-based WAV files.
 
 ## Features
 
 - pygame-ce dark-themed interface
 - Pydub audio loading, mixing, and WAV export
-- FFmpeg pitch shifting with duration compensation
+- FFmpeg pitch shifting with duration compensation for the detuned layer
 - Adjustable detune from -100 to +100 cents
 - Default detune: -4 cents
-- Optional MIDI note export as separate pitch-shifted WAV files
+- Optional MIDI note export as separate sample-rate-transposed WAV files made from the rendered lead
 - Original sample rate and channel count retained where supported
 - Automatic unique output filenames so existing exports are never overwritten
 - Background processing to keep the interface responsive
@@ -49,11 +49,11 @@ If the standard pygame package is already installed in the same Python environme
 
 The lead output filename is based on the input filename, for example `synth_lead.wav`. If that name already exists, AudioLeadMaker adds a number rather than replacing it.
 
-When MIDI notes are supplied, AudioLeadMaker creates a separate folder beside the lead export, for example `synth_lead_notes`. Each requested MIDI note is exported as its own full-length WAV file using the original input audio, pitch-shifted relative to MIDI note 60. MIDI note 60 keeps the original pitch, note 48 shifts the audio down 12 semitones, and note 72 shifts it up 12 semitones. Every note export uses the complete source audio rather than splitting it into sections. If a notes folder already exists, a numbered folder name is selected to avoid overwriting it.
+When MIDI notes are supplied, AudioLeadMaker creates a separate folder beside the lead export, for example `synth_lead_notes`. Each note file is generated from the completed lead output, including its original and detuned layers. MIDI note 60 keeps the lead at its original sample rate. Other notes change the sample-rate interpretation by the corresponding semitone ratio and then resample back to the original sample rate. For example, at 44,100 Hz, MIDI 61 first interprets the lead at approximately 46,722 Hz and then resamples it to 44,100 Hz. This changes both pitch and playback duration; no tempo compensation is applied to the MIDI note exports. If a notes folder already exists, a numbered folder name is selected to avoid overwriting it.
 
 ## How pitch shifting works
 
-The pitch ratio is calculated as `2 ** (cents / 1200)`. FFmpeg changes the duplicate's sample-rate interpretation to shift its pitch, resamples it to the original sample rate, and applies tempo compensation to restore the original duration. The original layer is never pitch-shifted.
+The detuned duplicate uses the pitch ratio `2 ** (cents / 1200)`. FFmpeg changes the duplicate's sample-rate interpretation, resamples it to the original sample rate, and applies tempo compensation to restore the original duration. The original layer is not pitch-shifted.
 
 Both layers are reduced by approximately 6.02 dB before mixing. This provides headroom and prevents clipping from a full-scale, perfectly correlated sum.
 
